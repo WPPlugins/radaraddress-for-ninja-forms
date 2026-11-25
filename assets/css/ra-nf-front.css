@@ -1,0 +1,7 @@
+/* (c) 2026 RadarWave di Gianluca Sordiglioni - www.radarwave.it */
+/* RadarAddress for Ninja Forms — il modulo nel sito: il popup del widget sopra tutto, anche nelle finestre */
+.nf-form-cont .ra-sugg-pop, .nf-form-cont .ra-sugg-hint { z-index: 100000; }
+/* il menu del prefisso accanto al telefono: menu stretto, numero largo */
+.radaraddress-tel { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; width: 100%; }
+.radaraddress-tel > .radaraddress-tel-prefisso { flex: 0 0 auto; width: auto; max-width: 11em; }
+.radaraddress-tel > input { flex: 1 1 10em; min-width: 0; }

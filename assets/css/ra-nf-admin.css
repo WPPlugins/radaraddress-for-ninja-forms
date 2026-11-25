@@ -1,0 +1,12 @@
+/* (c) 2026 RadarWave di Gianluca Sordiglioni - www.radarwave.it */
+/* RadarAddress for Ninja Forms — amministrazione: la pagina Ninja Forms → RadarAddress */
+#radaraddress { max-width: 1100px; }
+/* il token: campo di testo mascherato, come negli altri plugin (type=password farebbe proporre al browser le credenziali salvate) */
+#radaraddress .ra-mascherato { -webkit-text-security: disc; }
+#radaraddress #ra-verifica-esito.ra-ko { color: #c62828; }
+#radaraddress #ra-verifica-esito.ra-ok { color: #1a7f37; }
+#radaraddress .ra-versione { margin-top: 16px; color: #6b7280; }
+#radaraddress .ra-paesi { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; max-width: 900px; }
+#radaraddress .ra-paesi label { white-space: nowrap; }
+#radaraddress .ra-paesi .ra-iso { color: #6b7280; font-size: 11px; }
+#radaraddress label + br { margin-bottom: 4px; }
