@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       RadarAddress for Ninja Forms
+ * Plugin Name:       RadarAddress – Fake and Mistyped Email Check for Ninja Forms
  * Plugin URI:        https://www.radaraddress.com/en/ninja-forms-plugin
  * Description:       Email addresses verified on every submission (unmistakable typos corrected, mailboxes that cannot receive mail flagged), phone numbers verified with a prefix menu, and address autocomplete and verification in the Address fields. The address and the phone never block a submission.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  ninja-forms
@@ -18,7 +18,7 @@
 
 if (!defined('ABSPATH')) exit;
 
-define('RADARADDRESS_NF_VERSION', '1.2.0');
+define('RADARADDRESS_NF_VERSION', '1.2.1');
 define('RADARADDRESS_NF_FILE', __FILE__);
 define('RADARADDRESS_NF_DIR', plugin_dir_path(__FILE__));
 define('RADARADDRESS_NF_URL', plugin_dir_url(__FILE__));

@@ -4,7 +4,7 @@ Tags: ninja forms, email validation, fake email, disposable email, address autoc
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,9 @@ This plugin connects to the RadarAddress API, a service run by RadarWave (the au
 3. The settings in Ninja Forms → RadarAddress: token, email and address switches.
 
 == Changelog ==
+
+= 1.2.1 =
+* The plugin name in the WordPress plugin list is now the same as in the plugin directory.
 
 = 1.2.0 =
 * When the plugin verifies the address of a submission, the first phone number goes with it in one request: the contact verification includes it, so it no longer uses a light check of your account.
