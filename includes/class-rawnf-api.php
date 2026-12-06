@@ -18,23 +18,36 @@ class Radaraddress_NF_API {
 
     /* ── token ─────────────────────────────────────────────────────────────── */
 
-    /** Cifra con le chiavi di wp-config.php (AES-256-CBC); senza OpenSSL o senza chiavi, in chiaro con avviso. */
+    /**
+     * Cifra con le chiavi di wp-config.php (AES-256-GCM, «enc2:» + IV, tag e testo cifrato). Senza OpenSSL o
+     * senza chiavi il token resta in chiaro e le impostazioni lo scrivono accanto al campo.
+     */
     public static function cifra(string $t): string {
         if ($t === '' || !function_exists('openssl_encrypt') || !defined('AUTH_KEY') || !defined('SECURE_AUTH_KEY')) return $t;
-        $k = hash('sha256', AUTH_KEY . SECURE_AUTH_KEY, true);
-        $iv = random_bytes(16);
-        $c = openssl_encrypt($t, 'aes-256-cbc', $k, OPENSSL_RAW_DATA, $iv);
-        return $c === false ? $t : 'enc:' . base64_encode($iv . $c);
+        $iv = random_bytes(12);
+        $tag = '';
+        $c = openssl_encrypt($t, 'aes-256-gcm', hash('sha256', AUTH_KEY . SECURE_AUTH_KEY, true), OPENSSL_RAW_DATA, $iv, $tag);
+        return ($c === false || strlen((string)$tag) !== 16) ? $t : 'enc2:' . base64_encode($iv . $tag . $c);
     }
+    /**
+     * Con chiavi diverse (sito spostato) o un valore cambiato il tag del GCM non corrisponde e il token è vuoto.
+     * «enc:» è il formato di prima (AES-256-CBC): si legge ancora, e al primo salvataggio diventa «enc2:».
+     */
     public static function decifra(string $s): string {
-        if (!str_starts_with($s, 'enc:')) return $s;
+        $gcm = str_starts_with($s, 'enc2:');
+        if (!$gcm && !str_starts_with($s, 'enc:')) return $s;
         if (!function_exists('openssl_decrypt') || !defined('AUTH_KEY') || !defined('SECURE_AUTH_KEY')) return '';
-        $raw = base64_decode(substr($s, 4), true);
-        if ($raw === false || strlen($raw) < 17) return '';
+        $raw = base64_decode(substr($s, $gcm ? 5 : 4), true);
         $k = hash('sha256', AUTH_KEY . SECURE_AUTH_KEY, true);
+        if ($gcm) {
+            if ($raw === false || strlen($raw) < 29) return '';
+            $t = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $k, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
+            return $t === false ? '' : $t;
+        }
+        if ($raw === false || strlen($raw) < 17) return '';
         $t = openssl_decrypt(substr($raw, 16), 'aes-256-cbc', $k, OPENSSL_RAW_DATA, substr($raw, 0, 16));
-        // con chiavi diverse (sito spostato) il CBC senza firma «riesce» una volta su
-        // 256 e dà byte a caso: un token è fatto di soli caratteri stampabili
+        // con chiavi diverse il CBC senza firma «riesce» una volta su 256 e dà byte a
+        // caso: un token è fatto di soli caratteri stampabili
         return ($t === false || !preg_match('/^[\x21-\x7e]+$/', $t)) ? '' : $t;
     }
     public static function token(): string {
@@ -45,7 +58,8 @@ class Radaraddress_NF_API {
         update_option(self::OPZIONE_TOKEN, $t === '' ? '' : self::cifra($t), false);
     }
     public static function token_cifrato(): bool {
-        return str_starts_with((string)get_option(self::OPZIONE_TOKEN, ''), 'enc:');
+        $s = (string)get_option(self::OPZIONE_TOKEN, '');
+        return str_starts_with($s, 'enc2:') || str_starts_with($s, 'enc:');
     }
 
     /* ── lingua e intestazioni ─────────────────────────────────────────────── */
